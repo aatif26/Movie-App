@@ -44,3 +44,17 @@ export interface MovieCredits {
   cast: CastMember[];
   crew: any[]; // We'll focus only on 'cast' for this request
 }
+
+/**
+ * Defines the structure for a detailed Person (Actor/Crew) object.
+ */
+export interface PersonDetail {
+  id: number;
+  name: string;
+  birthday: string | null;
+  deathday: string | null;
+  biography: string;
+  place_of_birth: string | null;
+  profile_path: string | null;
+  popularity: number;
+}

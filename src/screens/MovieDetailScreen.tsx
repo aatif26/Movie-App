@@ -1,5 +1,3 @@
-// src/screens/MovieDetailScreen.tsx (Modified)
-
 import {
   ActivityIndicator,
   FlatList,

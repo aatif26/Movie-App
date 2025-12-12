@@ -1,8 +1,8 @@
-import { MovieCredits, MovieDetail, MovieListResponse } from '../models/MovieModel';
+import { MovieCredits, MovieDetail, MovieListResponse, PersonDetail } from '../models/MovieModel';
 
 import axios from 'axios';
 
-const API_KEY = 'YOUR_TMDB_API_KEY'; // <-- REPLACE THIS
+const API_KEY = '485f5578cd07cdade5c477c4befdd326'; // <-- REPLACE THIS
 const BASE_URL = 'https://api.themoviedb.org/3';
 export const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w500';
 
@@ -49,6 +49,18 @@ export const MovieService = {
       return response.data;
     } catch (error) {
       console.error(`Error fetching movie credits for ID ${id}:`, error);
+      return null;
+    }
+  },
+
+  getPersonDetails: async (id: number): Promise<PersonDetail | null> => {
+    try {
+      const response = await axios.get<PersonDetail>(
+        `${BASE_URL}/person/${id}?api_key=${API_KEY}`
+      );
+      return response.data;
+    } catch (error) {
+      console.error(`Error fetching person details for ID ${id}:`, error);
       return null;
     }
   },
