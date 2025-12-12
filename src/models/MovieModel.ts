@@ -14,3 +14,17 @@ export interface MovieListResponse {
   total_pages: number;
   total_results: number;
 }
+
+export interface Genre {
+  id: number;
+  name: string;
+}
+
+/**
+ * Defines the structure for a detailed Movie object.
+ */
+export interface MovieDetail extends Movie {
+  runtime: number | null; // e.g., 120 minutes
+  genres: Genre[];
+  tagline: string;
+}

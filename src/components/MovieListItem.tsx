@@ -1,20 +1,29 @@
-// src/components/MovieListItem.tsx
-
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 
 import { Movie } from '../models/MovieModel';
 import { MovieService } from '../services/MovieService';
 import React from 'react';
+import { RootStackParamList } from '../navigation/types';
 
 interface MovieListItemProps {
   movie: Movie;
 }
 
 const MovieListItem: React.FC<MovieListItemProps> = ({ movie }) => {
+  const navigation = useNavigation<NavigationProp<RootStackParamList, 'List'>>();
   const posterUrl = MovieService.getPosterUrl(movie.poster_path);
 
+  // Function to handle the press and navigate
+  const handlePress = () => {
+    navigation.navigate('Details', {
+      movieId: movie.id, // Pass the ID for data fetching
+      movieTitle: movie.title, // Pass the title for the header
+    });
+  };
+
   return (
-    <View style={styles.container}>
+    <TouchableOpacity onPress={handlePress} style={styles.container}>
       {/*  */}
       <Image style={styles.poster} source={{ uri: posterUrl }} />
       <View style={styles.info}>
@@ -27,7 +36,7 @@ const MovieListItem: React.FC<MovieListItemProps> = ({ movie }) => {
           {movie.overview}
         </Text>
       </View>
-    </View>
+   </TouchableOpacity>
   );
 };
 
