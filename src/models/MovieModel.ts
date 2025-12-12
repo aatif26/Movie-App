@@ -1,4 +1,3 @@
-
 export interface Movie {
   id: number;
   title: string;
@@ -27,4 +26,21 @@ export interface MovieDetail extends Movie {
   runtime: number | null; // e.g., 120 minutes
   genres: Genre[];
   tagline: string;
+}
+
+export interface CastMember {
+  id: number;
+  name: string; // The actor's name
+  character: string; // The character they played
+  profile_path: string | null; // Used to build the image URL
+  order: number; // Used for sorting
+}
+
+/**
+ * Defines the structure for the Movie Credits API response.
+ */
+export interface MovieCredits {
+  id: number;
+  cast: CastMember[];
+  crew: any[]; // We'll focus only on 'cast' for this request
 }

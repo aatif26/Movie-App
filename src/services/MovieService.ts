@@ -1,4 +1,4 @@
-import { MovieDetail, MovieListResponse } from '../models/MovieModel';
+import { MovieCredits, MovieDetail, MovieListResponse } from '../models/MovieModel';
 
 import axios from 'axios';
 
@@ -38,6 +38,17 @@ export const MovieService = {
       return response.data;
     } catch (error) {
       console.error(`Error fetching movie details for ID ${id}:`, error);
+      return null;
+    }
+  },
+   getMovieCredits: async (id: number): Promise<MovieCredits | null> => {
+    try {
+      const response = await axios.get<MovieCredits>(
+        `${BASE_URL}/movie/${id}/credits?api_key=${API_KEY}`,
+      );
+      return response.data;
+    } catch (error) {
+      console.error(`Error fetching movie credits for ID ${id}:`, error);
       return null;
     }
   },
