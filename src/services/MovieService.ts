@@ -1,9 +1,4 @@
-import {
-  MovieCredits,
-  MovieDetail,
-  MovieListResponse,
-  PersonDetail,
-} from '../models/MovieModel';
+import { MovieCredits, MovieDetail, MovieListResponse, PersonDetail } from '../models/MovieModel';
 
 import axios from 'axios';
 
@@ -46,7 +41,7 @@ export const MovieService = {
       return null;
     }
   },
-  getMovieCredits: async (id: number): Promise<MovieCredits | null> => {
+   getMovieCredits: async (id: number): Promise<MovieCredits | null> => {
     try {
       const response = await axios.get<MovieCredits>(
         `${BASE_URL}/movie/${id}/credits?api_key=${API_KEY}`,
@@ -61,7 +56,7 @@ export const MovieService = {
   getPersonDetails: async (id: number): Promise<PersonDetail | null> => {
     try {
       const response = await axios.get<PersonDetail>(
-        `${BASE_URL}/person/${id}?api_key=${API_KEY}`,
+        `${BASE_URL}/person/${id}?api_key=${API_KEY}`
       );
       return response.data;
     } catch (error) {

@@ -1,5 +1,8 @@
 export type RootStackParamList = {
-  List: undefined; // The list screen takes no params
+  // New entry point
+  InitialLoading: undefined; 
+  // Existing screens
+  List: undefined; 
   Details: { movieId: number; movieTitle: string };
-  PersonDetail: { personId: number; personName: string };
+  PersonDetail: { personId: number; personName: string }; 
 };
