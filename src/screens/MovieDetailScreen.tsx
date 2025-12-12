@@ -38,6 +38,7 @@ const MovieDetailScreen: React.FC = () => {
 
         if (details) {
           setMovie(details);
+          console.log('DETAILS: '+JSON.stringify(details))
         } else {
           setError('Could not load movie details.');
         }

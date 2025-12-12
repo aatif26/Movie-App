@@ -1,21 +1,37 @@
+// src/screens/MovieListScreen.tsx
+
 import {
   ActivityIndicator,
   FlatList,
+  SafeAreaView,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
-  View,
+  TouchableOpacity,
+  View
 } from 'react-native';
+import { MovieCategory, MovieService } from '../services/MovieService';
 import React, { useEffect, useState } from 'react';
 
+// Import types and service functions
 import { Movie } from '../models/MovieModel';
 import MovieListItem from '../components/MovieListItem';
-import { MovieService } from '../services/MovieService';
 
 const INITIAL_PAGE = 1;
 const HEADER_COLOR = '#E9A60C'; // IMDB-like yellow for emphasis
 
+// Define the available categories for the UI
+const CATEGORIES: { key: MovieCategory; name: string }[] = [
+  { key: 'popular', name: 'Popular' },
+  { key: 'now_playing', name: 'Now Playing' },
+  { key: 'upcoming', name: 'Upcoming' },
+  { key: 'top_rated', name: 'Top Rated' },
+];
+
 export default function MovieListScreen() {
+  // --- State Variables ---
+  const [currentCategory, setCurrentCategory] = useState<MovieCategory>('popular'); // Tracks the active tab
   const [movies, setMovies] = useState<Movie[]>([]);
   const [currentPage, setCurrentPage] = useState<number>(INITIAL_PAGE);
   const [totalPages, setTotalPages] = useState<number>(0);
@@ -23,35 +39,31 @@ export default function MovieListScreen() {
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  // --- Data Fetching Logic ---
+  // --- Data Fetching Logic (remains unchanged) ---
 
   const fetchMovies = async (page: number) => {
     // Set the appropriate loading state
     if (page === INITIAL_PAGE) {
-      setIsLoadingInitial(true);
+        setIsLoadingInitial(true);
     } else {
-      setIsLoadingMore(true);
+        setIsLoadingMore(true);
     }
 
     try {
-      const data = await MovieService.getPopularMovies(page);
+      // Use the category in the service call
+      const data = await MovieService.getMoviesByCategory(currentCategory, page); 
 
       if (data) {
-        // Concatenate new results with existing movies
-        setMovies(prevMovies =>
-          page === INITIAL_PAGE
-            ? data.results
-            : [...prevMovies, ...data.results],
-        );
+        // Concatenate new results with existing movies only if loading a subsequent page
+        setMovies((prevMovies) => (page === INITIAL_PAGE ? data.results : [...prevMovies, ...data.results]));
         setTotalPages(data.total_pages);
         setError(null);
       } else {
-        // Handle case where API returns null
-        throw new Error('API call failed to return data.');
+         throw new Error(`API call failed for ${currentCategory}.`);
       }
     } catch (e) {
-      console.error('Error during movie fetch:', e);
-      setError('Failed to fetch movies. Check your network or API key.');
+      console.error(`Error during ${currentCategory} movie fetch:`, e);
+      setError(`Failed to fetch ${currentCategory} movies. Check network/API key.`);
     } finally {
       setIsLoadingInitial(false);
       setIsLoadingMore(false);
@@ -59,11 +71,18 @@ export default function MovieListScreen() {
   };
 
   useEffect(() => {
-    // Load the first page when the component mounts
+    // Reset state and load the first page whenever the category changes
+    setMovies([]);
+    setCurrentPage(INITIAL_PAGE);
+    setTotalPages(0);
+    // Fetch the movies for the new category
     fetchMovies(INITIAL_PAGE);
-  }, []);
+  }, [currentCategory]); // Dependency on currentCategory
 
-  // --- Pagination Logic ---
+  // NOTE: You would typically add the useNavigation().setOptions hook here 
+  // to dynamically change the header title as discussed previously.
+
+  // --- Pagination Logic (remains unchanged) ---
 
   const handleLoadMore = () => {
     const nextPage = currentPage + 1;
@@ -77,17 +96,51 @@ export default function MovieListScreen() {
     fetchMovies(nextPage);
   };
 
-  // --- Rendering Helpers ---
+  // --- Rendering Helpers (remains unchanged) ---
 
-  // Renders a loading indicator at the bottom of the list during subsequent page fetches
+  // Renders the horizontal category tabs
+  const renderCategoryTabs = () => (
+    <View style={styles.tabContainer}>
+      <ScrollView 
+        horizontal 
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.tabsScrollView}
+      >
+        {CATEGORIES.map((category) => (
+          <TouchableOpacity
+            key={category.key}
+            style={[
+              styles.tab,
+              currentCategory === category.key && styles.tabActive,
+            ]}
+            onPress={() => {
+              // Only change category if a different tab is pressed
+              if (currentCategory !== category.key) {
+                setCurrentCategory(category.key);
+              }
+            }}
+          >
+            <Text
+              style={[
+                styles.tabText,
+                currentCategory === category.key && styles.tabTextActive,
+              ]}
+            >
+              {category.name}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </View>
+  );
+
+  // Renders a loading indicator at the bottom of the list
   const renderFooter = () => {
     if (!isLoadingMore) return null;
     return (
       <View style={styles.loaderContainer}>
         <ActivityIndicator size="large" color={HEADER_COLOR} />
-        <Text style={styles.loadingMoreText}>
-          Loading page {currentPage + 1}...
-        </Text>
+        <Text style={styles.loadingMoreText}>Loading page {currentPage + 1}...</Text>
       </View>
     );
   };
@@ -96,50 +149,56 @@ export default function MovieListScreen() {
 
   if (isLoadingInitial) {
     return (
-      <View style={[styles.container, styles.center]}>
+      <SafeAreaView style={[styles.container, styles.center]}> 
         <StatusBar barStyle="dark-content" backgroundColor="#f5f5f5" />
         <ActivityIndicator size="large" color={HEADER_COLOR} />
-        <Text style={styles.loadingText}>Loading popular movies...</Text>
-      </View>
+        <Text style={styles.loadingText}>Loading {CATEGORIES.find(c => c.key === currentCategory)?.name} movies...</Text>
+      </SafeAreaView>
     );
   }
 
   if (error && movies.length === 0) {
     // Show error if initial load failed and there are no movies
     return (
-      <View style={[styles.container, styles.center]}>
+      <SafeAreaView style={[styles.container, styles.center]}>
         <StatusBar barStyle="dark-content" backgroundColor="#f5f5f5" />
         <Text style={styles.errorText}>Error: {error}</Text>
         <Text style={styles.errorTextDetail}>
-          Ensure your API key is correct and you have an active internet
-          connection.
+          Check your API key or network connection.
         </Text>
-      </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#f5f5f5" />
+      
+      {/* RENDER CATEGORY TABS */}
+      {renderCategoryTabs()} 
+
+      
 
       <FlatList
         data={movies}
-        keyExtractor={(item, index) => `${item.id}-${index}`}
+        // Key includes category to ensure FlatList fully re-renders when category changes
+        keyExtractor={(item, index) => `${item.id}-${currentCategory}-${index}`} 
         renderItem={({ item }) => <MovieListItem movie={item} />}
         contentContainerStyle={styles.listContent}
-        // Pagination Props:
-        onEndReached={handleLoadMore}
-        onEndReachedThreshold={0.5}
-        ListFooterComponent={renderFooter}
-      />
 
+        // Pagination Props:
+        onEndReached={handleLoadMore} 
+        onEndReachedThreshold={0.5} 
+        ListFooterComponent={renderFooter} 
+      />
+      
       {/* Show error notification if load more fails but data exists */}
       {error && movies.length > 0 && (
-        <View style={styles.errorBanner}>
-          <Text style={styles.errorBannerText}>⚠️ {error}</Text>
-        </View>
+          <View style={styles.errorBanner}>
+              <Text style={styles.errorBannerText}>⚠️ {error}</Text>
+          </View>
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -153,17 +212,50 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  headerSpacer: {
-    paddingVertical: 5,
+  // --- Category Tabs Styles ---
+  tabContainer: {
     backgroundColor: '#fff',
     borderBottomWidth: 1,
     borderBottomColor: '#ddd',
   },
-  headerText: {
+  tabsScrollView: {
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+  },
+  tab: {
+    paddingVertical: 8,
+    paddingHorizontal: 15,
+    marginHorizontal: 5,
+    borderRadius: 20,
+    backgroundColor: '#f0f0f0',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  tabActive: {
+    backgroundColor: HEADER_COLOR, // Gold background when active
+    borderColor: HEADER_COLOR,
+  },
+  tabText: {
     fontSize: 14,
+    fontWeight: '600',
+    color: '#333',
+  },
+  tabTextActive: {
+    color: '#fff', // White text when active
+  },
+  // --- Page Counter ---
+  pageCounterContainer: {
+    paddingVertical: 8,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  pageCounterText: {
     textAlign: 'center',
+    fontSize: 14,
     color: '#666',
   },
+  // --- List & Loading Styles ---
   loadingText: {
     marginTop: 10,
     fontSize: 16,
@@ -196,19 +288,19 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   errorBanner: {
-    backgroundColor: '#ffdddd',
-    padding: 10,
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    borderTopWidth: 1,
-    borderColor: 'red',
-    zIndex: 10,
+      backgroundColor: '#ffdddd',
+      padding: 10,
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      borderTopWidth: 1,
+      borderColor: 'red',
+      zIndex: 10,
   },
   errorBannerText: {
-    color: '#cc0000',
-    textAlign: 'center',
-    fontWeight: '600',
-  },
+      color: '#cc0000',
+      textAlign: 'center',
+      fontWeight: '600',
+  }
 });

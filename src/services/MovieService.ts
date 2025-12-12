@@ -4,7 +4,10 @@ import axios from 'axios';
 
 const API_KEY = 'YOUR_TMDB_API_KEY'; // <-- REPLACE THIS
 const BASE_URL = 'https://api.themoviedb.org/3';
-export const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w500';
+const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w500';
+
+// Define the available categories
+export type MovieCategory = 'popular' | 'now_playing' | 'upcoming' | 'top_rated';
 
 export const MovieService = {
   /**
@@ -22,6 +25,22 @@ export const MovieService = {
       return response.data;
     } catch (error) {
       console.error(`Error fetching popular movies for page ${page}:`, error);
+      return null;
+    }
+  },
+
+  getMoviesByCategory: async (
+    category: MovieCategory, // <-- New parameter
+    page: number = 1
+  ): Promise<MovieListResponse | null> => {
+    try {
+      const response = await axios.get<MovieListResponse>(
+        // Use the category in the endpoint URL
+        `${BASE_URL}/movie/${category}?api_key=${API_KEY}&page=${page}`
+      );
+      return response.data;
+    } catch (error) {
+      console.error(`Error fetching ${category} movies for page ${page}:`, error);
       return null;
     }
   },
